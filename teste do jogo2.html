@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Jogo Acessível Completo</title>
+
+<style>
+
+body{
+    margin:0;
+    overflow:hidden;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(to bottom,#87CEEB,#dff6ff);
+    touch-action:none;
+}
+
+#game{
+    width:100vw;
+    height:100vh;
+    position:relative;
+}
+
+#player{
+    width:80px;
+    height:80px;
+    background:#ff4d4d;
+    border-radius:50%;
+    position:absolute;
+    left:100px;
+    top:100px;
+    transition:0.2s;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+#goal{
+    width:70px;
+    height:70px;
+    background:gold;
+    border-radius:50%;
+    position:absolute;
+    left:400px;
+    top:300px;
+    box-shadow:0 0 40px gold;
+    animation:pulse 1s infinite alternate;
+}
+
+@keyframes pulse{
+    from{
+        transform:scale(1);
+    }
+    to{
+        transform:scale(1.15);
+    }
+}
+
+#score{
+    position:absolute;
+    top:15px;
+    left:15px;
+    font-size:30px;
+    color:white;
+    background:rgba(0,0,0,0.3);
+    padding:12px 20px;
+    border-radius:20px;
+}
+
+#message{
+    position:absolute;
+    top:90px;
+    left:50%;
+    transform:translateX(-50%);
+    background:white;
+    padding:12px 20px;
+    border-radius:20px;
+    font-size:24px;
+    color:#333;
+}
+
+#voiceBtn{
+    position:absolute;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:20px 40px;
+    border:none;
+    border-radius:20px;
+    font-size:28px;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+#voiceBtn:hover{
+    transform:translateX(-50%) scale(1.05);
+}
+
+.star{
+    position:absolute;
+    width:10px;
+    height:10px;
+    background:white;
+    border-radius:50%;
+    opacity:0.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="score">
+Pontos: 0
+</div>
+
+<div id="message">
+🌈 Toque na tela ou use voz
+</div>
+
+<div id="player"></div>
+
+<div id="goal"></div>
+
+<button id="voiceBtn">
+🎤 Falar
+</button>
+
+</div>
+
+<script>
+
+const player = document.getElementById("player");
+const goal = document.getElementById("goal");
+const scoreText = document.getElementById("score");
+const message = document.getElementById("message");
+const voiceBtn = document.getElementById("voiceBtn");
+
+let score = 0;
+
+function movePlayer(x,y){
+
+    player.style.left = (x - 40) + "px";
+    player.style.top = (y - 40) + "px";
+
+    checkCollision();
+}
+
+document.addEventListener("click",(e)=>{
+
+    movePlayer(e.clientX,e.clientY);
+
+});
+
+function checkCollision(){
+
+    const p = player.getBoundingClientRect();
+    const g = goal.getBoundingClientRect();
+
+    if(
+        p.left < g.right &&
+        p.right > g.left &&
+        p.top < g.bottom &&
+        p.bottom > g.top
+    ){
+
+        score++;
+
+        scoreText.innerHTML =
+        "Pontos: " + score;
+
+        message.innerHTML =
+        "⭐ Muito bem!";
+
+        playSound();
+
+        moveGoal();
+    }
+}
+
+function moveGoal(){
+
+    const x =
+    Math.random() * (window.innerWidth - 100);
+
+    const y =
+    Math.random() * (window.innerHeight - 180);
+
+    goal.style.left = x + "px";
+    goal.style.top = y + "px";
+}
+
+function playSound(){
+
+    const audio =
+    new Audio(
+    "https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"
+    );
+
+    audio.play();
+}
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if(SpeechRecognition){
+
+    const recognition =
+    new SpeechRecognition();
+
+    recognition.lang = "pt-BR";
+
+    voiceBtn.addEventListener("click",()=>{
+
+        recognition.start();
+
+        message.innerHTML =
+        "🎤 Ouvindo...";
+    });
+
+    recognition.onresult = (event)=>{
+
+        const text =
+        event.results[0][0].transcript
+        .toLowerCase();
+
+        message.innerHTML =
+        "Você disse: " + text;
+
+        if(text.includes("direita")){
+
+            movePlayer(
+                player.offsetLeft + 120,
+                player.offsetTop
+            );
+        }
+
+        if(text.includes("esquerda")){
+
+            movePlayer(
+                player.offsetLeft - 120,
+                player.offsetTop
+            );
+        }
+
+        if(text.includes("cima")){
+
+            movePlayer(
+                player.offsetLeft,
+                player.offsetTop - 120
+            );
+        }
+
+        if(text.includes("baixo")){
+
+            movePlayer(
+                player.offsetLeft,
+                player.offsetTop + 120
+            );
+        }
+    };
+
+}else{
+
+    message.innerHTML =
+    "⚠️ Voz não suportada";
+}
+
+for(let i=0;i<40;i++){
+
+    const star =
+    document.createElement("div");
+
+    star.classList.add("star");
+
+    star.style.left =
+    Math.random()*window.innerWidth + "px";
+
+    star.style.top =
+    Math.random()*window.innerHeight + "px";
+
+    star.style.width =
+    Math.random()*5+3 + "px";
+
+    star.style.height =
+    star.style.width;
+
+    document.body.appendChild(star);
+}
+
+</script>
+
+</body>
+</html>
